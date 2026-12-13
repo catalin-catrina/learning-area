@@ -4,8 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class TallyTest {
 
@@ -13,7 +12,7 @@ class TallyTest {
 
     @Test
     void rejectsNullPoll() {
-        assertThrows(IllegalArgumentException.class, () -> new Tally(null));
+        assertThrows(NullPointerException.class, () -> new Tally(null));
     }
 
     @Test
@@ -85,5 +84,34 @@ class TallyTest {
         Tally tally = new Tally(drinks);
         tally.vote("Tea");
         assertThrows(UnsupportedOperationException.class, () -> tally.winners().add("Beer"));
+    }
+
+    @Test
+    void newTallyIsOpen() {
+        Tally tally = new Tally(drinks);
+        assertFalse(tally.isClosed());
+    }
+
+    @Test
+    void closeMarksTheTallyClosed() {
+        Tally tally = new Tally(drinks);
+        tally.close();
+        assertTrue(tally.isClosed());
+    }
+
+    @Test
+    void voteAfterCloseIsRejected() {
+        Tally tally = new Tally(drinks);
+        tally.close();
+        assertThrows(IllegalStateException.class, () -> tally.vote("Tea"));
+    }
+
+    @Test
+    void resultsStayReadableAfterClose() {
+        Tally tally = new Tally(drinks);
+        tally.vote("Tea");
+        tally.close();
+        assertEquals(1, tally.count("Tea"));
+        assertEquals(List.of("Tea"), tally.winners());
     }
 }

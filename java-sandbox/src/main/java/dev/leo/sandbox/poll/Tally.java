@@ -1,16 +1,14 @@
 package dev.leo.sandbox.poll;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public final class Tally {
     private final Poll poll;
     private final Map<String, Integer> counts = new LinkedHashMap<>();
+    private boolean isOpen = true;
 
     public Tally(Poll poll) {
-        if (poll == null) throw new IllegalArgumentException("poll must not be null");
+        Objects.requireNonNull(poll, "poll must not be null");
         this.poll = poll;
         for (String option : poll.options()) {
             counts.putIfAbsent(option, 0);
@@ -19,6 +17,7 @@ public final class Tally {
 
     public void vote(String option) {
         checkOptionExists(option);
+        if (!isOpen) throw new IllegalStateException("voting is closed");
         Integer currentCount = counts.get(option);
         Integer newCount = currentCount + 1;
         counts.put(option, newCount);
@@ -45,7 +44,16 @@ public final class Tally {
         return List.copyOf(winners);
     }
 
+    public void close() {
+        this.isOpen = false;
+    }
+
+    public boolean isClosed() {
+        return !this.isOpen;
+    }
+
     private void checkOptionExists(String option) {
+        Objects.requireNonNull(option, "option can't be null");
         if (!poll.options().contains(option)) throw new IllegalArgumentException("vote option does not exist");
     }
 }

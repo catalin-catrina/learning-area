@@ -31,7 +31,7 @@ class PollTest {
 
     @Test
     void rejectsNullOptions() {
-        assertThrows(IllegalArgumentException.class, () -> new Poll(null));
+        assertThrows(NullPointerException.class, () -> new Poll(null));
     }
 
     @Test
