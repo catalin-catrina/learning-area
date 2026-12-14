@@ -100,10 +100,24 @@ class TallyTest {
     }
 
     @Test
+    void closeClosedTallyDoesNotThrow() {
+        Tally tally = new Tally(drinks);
+        tally.close();
+        assertDoesNotThrow(tally::close);
+    }
+
+    @Test
     void voteAfterCloseIsRejected() {
         Tally tally = new Tally(drinks);
         tally.close();
         assertThrows(IllegalStateException.class, () -> tally.vote("Tea"));
+    }
+
+    @Test
+    void unknownOptionOnClosedTallyThrowsStateException() {
+        Tally tally = new Tally(drinks);
+        tally.close();
+        assertThrows(IllegalStateException.class, () -> tally.vote("Beer"));
     }
 
     @Test
