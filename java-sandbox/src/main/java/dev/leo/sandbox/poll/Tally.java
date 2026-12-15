@@ -6,7 +6,7 @@ public final class Tally {
     private final Poll poll;
     private final Map<String, Integer> counts = new LinkedHashMap<>();
     private boolean isOpen = true;
-    private final Set<Voter> voters = new HashSet<>();
+    private final Map<Voter, String> votes = new LinkedHashMap<>();
 
     public Tally(Poll poll) {
         Objects.requireNonNull(poll, "poll must not be null");
@@ -26,10 +26,10 @@ public final class Tally {
     public void vote(Voter voter, String option) {
         checkIfTallyClosed();
         Objects.requireNonNull(voter, "voter must not be null");
-        if (voters.contains(voter)) throw new IllegalStateException("voter has already voted");
+        if (votes.containsKey(voter)) throw new IllegalStateException("voter has already voted");
         checkOptionExists(option);
 
-        voters.add(voter);
+        votes.put(voter, option);
         updateCount(option);
     }
 
@@ -43,12 +43,12 @@ public final class Tally {
         int max = 0;
         List<String> winners = new ArrayList<>();
         for (Map.Entry<String, Integer> e : counts.entrySet()) {
-            int votes = e.getValue();
-            if (votes > max) {
-                max = votes;
+            int count = e.getValue();
+            if (count > max) {
+                max = count;
                 winners.clear();
                 winners.add(e.getKey());
-            } else if (votes == max && max > 0) {
+            } else if (count == max && max > 0) {
                 winners.add(e.getKey());
             }
         }
@@ -61,6 +61,25 @@ public final class Tally {
 
     public boolean isClosed() {
         return !this.isOpen;
+    }
+
+    public Optional<String> winner() {
+        List<String> winners = winners();
+        if (winners.size() != 1) {
+            return Optional.empty();
+        }
+
+        return Optional.of(winners.getFirst());
+    }
+
+    public Optional<String> voteOf(Voter voter) {
+        Objects.requireNonNull(voter, "voter can't be null");
+
+        return Optional.ofNullable(this.votes.get(voter));
+        // does the following
+        // String option = this.votes.get(voter);
+        // if (option == null) return Optional.empty();
+        // return Optional.of(option);
     }
 
     private void checkOptionExists(String option) {
