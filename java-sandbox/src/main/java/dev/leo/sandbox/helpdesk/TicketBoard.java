@@ -22,10 +22,6 @@ public class TicketBoard {
 
     public Optional<Ticket> getNextTicket(String area) {
         Objects.requireNonNull(area, "area can't be null");
-        List<Ticket> matchingTickets = tickets.stream().filter(t -> t.open() && t.area().equals(area)).sorted(Comparator.comparing(Ticket::waitingMinutes).reversed()).toList();
-        if (matchingTickets.isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.of(matchingTickets.getFirst());
+        return tickets.stream().filter(t -> t.open() && t.area().equals(area)).max(Comparator.comparing(Ticket::waitingMinutes));
     }
 }
